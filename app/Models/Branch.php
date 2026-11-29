@@ -160,6 +160,7 @@ class Branch extends Model
             'Team Creative',
             'Tim Elite',
             'Tiktok',
+            'Training',
             'Operator',
         ];
     }
