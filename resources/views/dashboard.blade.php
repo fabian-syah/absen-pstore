@@ -3471,15 +3471,23 @@
         }
 
         .card:not(.card-bank):not(.card-id):not(.card-wrapped):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) .card-title,
-        .card:not(.card-bank):not(.card-id):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) h1,
-        .card:not(.card-bank):not(.card-id):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) h2,
-        .card:not(.card-bank):not(.card-id):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) h3,
-        .card:not(.card-bank):not(.card-id):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) h4,
-        .card:not(.card-bank):not(.card-id):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) h5,
-        .card:not(.card-bank):not(.card-id):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) h6,
-        .card:not(.card-bank):not(.card-id):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) p,
-        .card:not(.card-bank):not(.card-id):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) span {
+        .card:not(.card-bank):not(.card-id):not(.card-wrapped):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) h1,
+        .card:not(.card-bank):not(.card-id):not(.card-wrapped):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) h2,
+        .card:not(.card-bank):not(.card-id):not(.card-wrapped):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) h3,
+        .card:not(.card-bank):not(.card-id):not(.card-wrapped):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) h4,
+        .card:not(.card-bank):not(.card-id):not(.card-wrapped):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) h5,
+        .card:not(.card-bank):not(.card-id):not(.card-wrapped):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) h6,
+        .card:not(.card-bank):not(.card-id):not(.card-wrapped):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) p,
+        .card:not(.card-bank):not(.card-id):not(.card-wrapped):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) span {
             color: #212529 !important;
+        }
+
+        .card-wrapped h4 {
+            color: #FFD700 !important;
+        }
+
+        .card-wrapped p {
+            color: rgba(255, 255, 255, 0.85) !important;
         }
 
         /* Text utilities */

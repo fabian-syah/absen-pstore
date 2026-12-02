@@ -130,6 +130,12 @@ small{color:#ffffff90;font-size:11.5px}
 .quote{border:1px solid #ffc61a55;background:#0a0d18cc;backdrop-filter:blur(8px);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.5}
 .link{background:none;border:0;color:#ffffffb3;font:inherit;font-size:13px;font-weight:600;cursor:pointer;margin-top:4px;text-decoration:none}
 
+@media(max-height:760px){
+  .slide{gap:10px;padding:56px 20px 44px}
+  .pol{width:132px;padding:7px 7px 10px}
+  .pol.lg{width:186px}
+  .pol span{font-size:17px}
+}
 @media(prefers-reduced-motion:reduce){
   .slide,.ring .v,.dur i,.pol{transition:none}
   .slide.on>*,.slide.on .pol,.grid img,.eq i,.px-corner,.squiggle,.starburst,.orb,.confetti-dot,.emo,.cta,.vinyl{animation:none !important;transform:none !important}
@@ -261,8 +267,7 @@ const S=[
   splash:`${pxCorner("#ffc61a","#ff2e93","px-tr")}${pxCorner("#00e5ff","#7c3aed","px-bl")}${squiggle("#ffc61a","85%")}`,
   h:`<div class="vinyl c-item"></div>
      <h2 class="c-item">Soundtrack kerjamu ${D.year}</h2>
-     <div class="trk-list c-item">${(D.slideTracks||[]).map((t,i)=>`<div class="trk" data-s="${i}"><div><b>${t.title}</b><span>${t.artist} · Slide ${i+1}</span></div><div class="eq">${[0,1,2,3].map(j=>`<i style="--k:${j}"></i>`).join("")}</div></div>`).join("")}</div>
-     <p class="c-item">Musik berganti di setiap slide (bagian reff).</p>`
+     <div class="trk-list c-item">${(D.slideTracks||[]).map((t,i)=>`<div class="trk" data-s="${i}"><div><b>${t.title}</b><span>${t.artist} · Slide ${i+1}</span></div><div class="eq">${[0,1,2,3].map(j=>`<i style="--k:${j}"></i>`).join("")}</div></div>`).join("")}</div>`
 },
 {
   m:"finale",d:0,
