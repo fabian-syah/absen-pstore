@@ -557,6 +557,29 @@
                     <p class="auth-desc">Gunakan ID Pegawai dan kata sandi Anda untuk mengakses portal.</p>
                 </div>
 
+                @if (\Carbon\Carbon::now()->month == 12)
+                    <div style="background: linear-gradient(135deg, #0b0e17 0%, #1c1330 65%, #2a1d05 100%); border: 1.5px solid #ffc61a; border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; position: relative; overflow: hidden; color: #fff;">
+                        <div aria-hidden="true" style="position: absolute; top: 0; right: 0; width: 42px; height: 42px; pointer-events: none; opacity: 0.9;">
+                            <span style="position:absolute;top:0;right:0;width:14px;height:14px;background:#ffc61a;"></span>
+                            <span style="position:absolute;top:0;right:14px;width:14px;height:14px;background:#d2f801;"></span>
+                            <span style="position:absolute;top:14px;right:0;width:14px;height:14px;background:#ff2e93;"></span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; padding-right: 20px;">
+                            <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255, 198, 26, 0.18); border: 1px solid rgba(255, 198, 26, 0.45); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px;">
+                                ✨
+                            </div>
+                            <div style="min-width: 0;">
+                                <div style="font-size: 13.5px; font-weight: 800; color: #ffc61a; line-height: 1.3; margin-bottom: 2px;">
+                                    My Work Wrapped {{ date('Y') }} Sudah Siap!
+                                </div>
+                                <div style="font-size: 12px; color: rgba(255, 255, 255, 0.85); line-height: 1.4;">
+                                    Login sekarang untuk melihat kilas balik kerja, foto absen, soundtrack, &amp; persona tahunanmu.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 @if ($errors->any())
                     <div class="alert-error" role="alert">
                         @foreach ($errors->all() as $error)

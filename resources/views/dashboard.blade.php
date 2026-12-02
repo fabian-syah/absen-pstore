@@ -829,24 +829,39 @@
     @if (\Carbon\Carbon::now()->month == 12)
         <div class="row mb-4 animate-enter">
             <div class="col-12">
-                <div class="card card-wrapped bg-gradient-warning text-white shadow-lg"
-                    style="background: linear-gradient(135deg, #111 0%, #2a2105 100%) !important; border: 1px solid #FFD700; overflow: hidden; position: relative;">
-                    <div
-                        style="position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 70%); animation: rotateGlow 20s linear infinite; pointer-events: none;">
+                <div class="card card-wrapped shadow-lg"
+                    style="background: linear-gradient(135deg, #0b0e17 0%, #1c1330 60%, #2a1d05 100%) !important; border: 1.5px solid #ffc61a; border-radius: 18px; overflow: hidden; position: relative;">
+                    {{-- Pixel Splash Corner Accent --}}
+                    <div aria-hidden="true" style="position: absolute; top: 0; right: 0; width: 84px; height: 84px; pointer-events: none; opacity: 0.9;">
+                        <span style="position:absolute;top:0;right:0;width:24px;height:24px;background:#ffc61a;"></span>
+                        <span style="position:absolute;top:0;right:24px;width:24px;height:24px;background:#d2f801;"></span>
+                        <span style="position:absolute;top:24px;right:0;width:24px;height:24px;background:#ff2e93;"></span>
+                        <span style="position:absolute;top:24px;right:24px;width:24px;height:24px;background:#00e5ff;opacity:.85;"></span>
+                        <span style="position:absolute;top:48px;right:0;width:24px;height:24px;background:#ffc61a;opacity:.7;"></span>
                     </div>
-                    <div class="card-body d-flex justify-content-between align-items-center position-relative z-index-1">
-                        <div class="d-flex align-items-center">
-                            <div class="me-3 d-none d-sm-block">
-                                <i class="mdi mdi-sparkles text-warning display-4"></i>
+                    <div class="card-body p-3 p-md-4 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 position-relative" style="z-index: 2;">
+                        <div class="d-flex align-items-start align-items-sm-center gap-3">
+                            <div class="d-flex align-items-center justify-content-center flex-shrink-0"
+                                style="width: 56px; height: 56px; border-radius: 16px; background: rgba(255, 198, 26, 0.16); border: 1px solid rgba(255, 198, 26, 0.45);">
+                                <i class="mdi mdi-sparkles" style="font-size: 30px; color: #ffc61a !important;"></i>
                             </div>
-                            <div>
-                                <h4 class="fw-bold text-warning mb-1">✨ Your {{ date('Y') }} Wrapped is Here!</h4>
-                                <p class="mb-0 text-white-50">Lihat rangkuman perjalanan karirmu selama setahun ini.</p>
+                            <div style="padding-right: 28px;">
+                                <span class="badge mb-1" style="background: #ffc61a !important; color: #141000 !important; font-weight: 800; font-size: 10.5px; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 99px;">
+                                    EDISI {{ date('Y') }} SUDAH SIAP
+                                </span>
+                                <h4 class="fw-bold mb-1" style="color: #ffc61a !important; font-size: clamp(1.1rem, 2.5vw, 1.45rem); line-height: 1.25;">
+                                    ✨ My Work Wrapped {{ date('Y') }} Kamu Sudah Siap!
+                                </h4>
+                                <p class="mb-0" style="color: rgba(255, 255, 255, 0.88) !important; font-size: 0.92rem; line-height: 1.45;">
+                                    Lihat total hari kerja, rekor masuk pagi, album foto absen, soundtrack, dan persona kerjamu setahun penuh.
+                                </p>
                             </div>
                         </div>
                         <a href="{{ route('attendance.recap.2026') }}"
-                            class="btn btn-light rounded-pill fw-bold shadow-sm hover-scale">
-                            <i class="mdi mdi-play-circle-outline me-1"></i> Putar
+                            class="btn rounded-pill fw-bold shadow-sm hover-scale flex-shrink-0 w-100 w-md-auto d-inline-flex align-items-center justify-content-center gap-2 px-4 py-2"
+                            style="background: linear-gradient(135deg, #ffe159, #ffb400) !important; color: #141000 !important; border: 0; font-size: 0.95rem; min-height: 44px;">
+                            <i class="mdi mdi-play-circle" style="font-size: 20px; color: #141000 !important;"></i>
+                            <span>Putar Wrapped {{ date('Y') }}</span>
                         </a>
                     </div>
                 </div>
