@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Attendance;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -71,6 +72,155 @@ class AttendanceRecapController extends Controller
             'onTimePercentage',
             'persona'
         ));
+    }
+
+    public function wrapped2026()
+    {
+        $user = Auth::user();
+        $year = now()->year;
+        $branchTz = $user->branch?->timezone ?? 'Asia/Jakarta';
+
+        $attendances = Attendance::where('user_id', $user->id)
+            ->whereYear('check_in_time', $year)
+            ->whereNotNull('check_in_time')
+            ->whereNotNull('check_out_time')
+            ->where('status', 'verified')
+            ->where(function ($q) {
+                $q->where('presence_status', 'Masuk')
+                    ->orWhere('presence_status', 'like', '%WFH%')
+                    ->orWhere('presence_status', 'like', '%Dinas%');
+            })
+            ->orderBy('check_in_time', 'asc')
+            ->get();
+
+        if ($attendances->isEmpty()) {
+            return redirect()->route('dashboard')->with('warning', 'Belum ada data absensi valid (Lengkap & Terverifikasi) di tahun ini.');
+        }
+
+        $resolvePhoto = function (?Attendance $att): ?string {
+            if (!$att) {
+                return null;
+            }
+            $path = $att->photo_path ?: ($att->audit_photo_path ?: $att->photo_out_path);
+            return $path ? Storage::url($path) : null;
+        };
+
+        $toLocalIso = function ($time) use ($branchTz): string {
+            return Carbon::parse($time)->timezone($branchTz)->toIso8601String();
+        };
+
+        $totalPresent = $attendances->count();
+        $totalSeconds = 0;
+        $totalLate = 0;
+        $currentStreak = 0;
+        $longestStreak = 0;
+
+        $earliestAtt = null;
+        $earliestClock = null;
+        $latestAtt = null;
+        $latestClock = null;
+        $shortestAtt = null;
+        $shortestMins = null;
+        $longestAtt = null;
+        $longestMins = null;
+
+        foreach ($attendances as $att) {
+            $start = Carbon::parse($att->check_in_time)->timezone($branchTz);
+            $end = Carbon::parse($att->check_out_time)->timezone($branchTz);
+            $secs = max(0, $end->diffInSeconds($start));
+            $mins = (int) round($secs / 60);
+            $totalSeconds += $secs;
+
+            if ($att->is_late_checkin) {
+                $totalLate++;
+                $currentStreak = 0;
+            } else {
+                $currentStreak++;
+                if ($currentStreak > $longestStreak) {
+                    $longestStreak = $currentStreak;
+                }
+            }
+
+            $clock = $start->format('H:i:s');
+            if ($earliestClock === null || $clock < $earliestClock) {
+                $earliestClock = $clock;
+                $earliestAtt = $att;
+            }
+            if ($latestClock === null || $clock > $latestClock) {
+                $latestClock = $clock;
+                $latestAtt = $att;
+            }
+
+            if ($shortestMins === null || $mins < $shortestMins) {
+                $shortestMins = $mins;
+                $shortestAtt = $att;
+            }
+            if ($longestMins === null || $mins > $longestMins) {
+                $longestMins = $mins;
+                $longestAtt = $att;
+            }
+        }
+
+        $totalHours = $totalSeconds > 0 ? (int) round($totalSeconds / 3600) : 0;
+        $onTimePercentage = $totalPresent > 0 ? (int) round((($totalPresent - $totalLate) / $totalPresent) * 100) : 100;
+        $firstAtt = $attendances->first();
+
+        $photos = $attendances->reverse()
+            ->map($resolvePhoto)
+            ->filter()
+            ->unique()
+            ->take(9)
+            ->values()
+            ->all();
+
+        $persona = $this->determinePersona($totalPresent, $totalLate, $earliestAtt, $totalHours);
+
+        $wrappedData = [
+            'name' => explode(' ', trim($user->name))[0] ?: $user->name,
+            'fullName' => $user->name,
+            'avatar' => $user->profile_photo_path ? Storage::url($user->profile_photo_path) : null,
+            'year' => (int) $year,
+            'days' => $totalPresent,
+            'hours' => $totalHours,
+            'onTime' => $onTimePercentage,
+            'streak' => $longestStreak,
+            'first' => [
+                'ts' => $toLocalIso($firstAtt->check_in_time),
+                'photo' => $resolvePhoto($firstAtt),
+            ],
+            'earliest' => [
+                'ts' => $toLocalIso($earliestAtt->check_in_time),
+                'photo' => $resolvePhoto($earliestAtt),
+            ],
+            'latest' => [
+                'ts' => $toLocalIso($latestAtt->check_in_time),
+                'photo' => $resolvePhoto($latestAtt),
+            ],
+            'shortest' => [
+                'mins' => $shortestMins ?? 0,
+                'ts' => $toLocalIso($shortestAtt->check_in_time),
+                'photo' => $resolvePhoto($shortestAtt),
+            ],
+            'longest' => [
+                'mins' => $longestMins ?? 0,
+                'ts' => $toLocalIso($longestAtt->check_in_time),
+                'photo' => $resolvePhoto($longestAtt),
+            ],
+            'photos' => $photos,
+            'persona' => [
+                'title' => strtoupper($persona['title']),
+                'quote' => $persona['desc'],
+            ],
+            'dashboardUrl' => route('dashboard'),
+            'tracks' => [
+                'dream' => ['title' => 'Pagi Tanpa Alarm'],
+                'drive' => ['title' => 'Jam Sibuk 08.00'],
+                'glow' => ['title' => 'Tepat Waktu'],
+                'finale' => ['title' => 'Pulang Bawa Bangga'],
+            ],
+        ];
+
+        return view('attendance.wrapped-2026', compact('wrappedData'));
     }
 
     private function determinePersona($total, $late, $earliest, $totalHours)

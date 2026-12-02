@@ -148,6 +148,7 @@ Route::middleware(['auth', 'active.user'])->group(function () {
     Route::get('/users/{user}/qrcode-pdf', [UserController::class, 'downloadQrPdf'])->name('users.download-qr-pdf');
 
     Route::get('/my-wrapped-2025', [App\Http\Controllers\AttendanceRecapController::class, 'index'])->name('attendance.recap');
+    Route::get('/my-wrapped-2026', [App\Http\Controllers\AttendanceRecapController::class, 'wrapped2026'])->name('attendance.recap.2026');
 
     Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function () {
         
