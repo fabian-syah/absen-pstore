@@ -829,8 +829,8 @@
     @if (\Carbon\Carbon::now()->month == 12)
         <div class="row mb-4 animate-enter">
             <div class="col-12">
-                <div class="card bg-gradient-warning text-white shadow-lg"
-                    style="background: linear-gradient(135deg, #111 0%, #333 100%); border: 1px solid #FFD700; overflow: hidden; position: relative;">
+                <div class="card card-wrapped bg-gradient-warning text-white shadow-lg"
+                    style="background: linear-gradient(135deg, #111 0%, #2a2105 100%) !important; border: 1px solid #FFD700; overflow: hidden; position: relative;">
                     <div
                         style="position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 70%); animation: rotateGlow 20s linear infinite; pointer-events: none;">
                     </div>
@@ -844,7 +844,7 @@
                                 <p class="mb-0 text-white-50">Lihat rangkuman perjalanan karirmu selama setahun ini.</p>
                             </div>
                         </div>
-                        <a href="{{ route('attendance.recap') }}"
+                        <a href="{{ route('attendance.recap.2026') }}"
                             class="btn btn-light rounded-pill fw-bold shadow-sm hover-scale">
                             <i class="mdi mdi-play-circle-outline me-1"></i> Putar
                         </a>
@@ -3466,11 +3466,11 @@
         }
 
         /* Regular white cards - DARK text  */
-        .card:not(.card-bank):not(.card-id):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) {
+        .card:not(.card-bank):not(.card-id):not(.card-wrapped):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) {
             background: #ffffff !important;
         }
 
-        .card:not(.card-bank):not(.card-id):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) .card-title,
+        .card:not(.card-bank):not(.card-id):not(.card-wrapped):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) .card-title,
         .card:not(.card-bank):not(.card-id):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) h1,
         .card:not(.card-bank):not(.card-id):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) h2,
         .card:not(.card-bank):not(.card-id):not(.luxury-card):not(.hall-of-fame-card):not(.birthday-card) h3,

@@ -124,6 +124,18 @@ class AttendanceRecapController extends Controller
         $longestAtt = null;
         $longestMins = null;
 
+        // Filter out midnight dummy timestamps (00:00:00) for earliest/latest if real timestamps exist
+        $hasRealClock = $attendances->contains(function ($att) use ($branchTz) {
+            return Carbon::parse($att->check_in_time)->timezone($branchTz)->format('H:i:s') !== '00:00:00';
+        });
+
+        // Filter out 0-minute dummy shifts for shortest if positive-duration shifts exist
+        $hasPositiveDuration = $attendances->contains(function ($att) use ($branchTz) {
+            $s = Carbon::parse($att->check_in_time)->timezone($branchTz);
+            $e = Carbon::parse($att->check_out_time)->timezone($branchTz);
+            return $e->diffInMinutes($s) > 0;
+        });
+
         foreach ($attendances as $att) {
             $start = Carbon::parse($att->check_in_time)->timezone($branchTz);
             $end = Carbon::parse($att->check_out_time)->timezone($branchTz);
@@ -142,18 +154,22 @@ class AttendanceRecapController extends Controller
             }
 
             $clock = $start->format('H:i:s');
-            if ($earliestClock === null || $clock < $earliestClock) {
-                $earliestClock = $clock;
-                $earliestAtt = $att;
-            }
-            if ($latestClock === null || $clock > $latestClock) {
-                $latestClock = $clock;
-                $latestAtt = $att;
+            if (!$hasRealClock || $clock !== '00:00:00') {
+                if ($earliestClock === null || $clock < $earliestClock) {
+                    $earliestClock = $clock;
+                    $earliestAtt = $att;
+                }
+                if ($latestClock === null || $clock > $latestClock) {
+                    $latestClock = $clock;
+                    $latestAtt = $att;
+                }
             }
 
-            if ($shortestMins === null || $mins < $shortestMins) {
-                $shortestMins = $mins;
-                $shortestAtt = $att;
+            if (!$hasPositiveDuration || $mins > 0) {
+                if ($shortestMins === null || $mins < $shortestMins) {
+                    $shortestMins = $mins;
+                    $shortestAtt = $att;
+                }
             }
             if ($longestMins === null || $mins > $longestMins) {
                 $longestMins = $mins;
@@ -161,9 +177,16 @@ class AttendanceRecapController extends Controller
             }
         }
 
+        $earliestAtt = $earliestAtt ?? $attendances->first();
+        $latestAtt = $latestAtt ?? $attendances->first();
+        $shortestAtt = $shortestAtt ?? $attendances->first();
+        $longestAtt = $longestAtt ?? $attendances->first();
+
         $totalHours = $totalSeconds > 0 ? (int) round($totalSeconds / 3600) : 0;
         $onTimePercentage = $totalPresent > 0 ? (int) round((($totalPresent - $totalLate) / $totalPresent) * 100) : 100;
-        $firstAtt = $attendances->first();
+        $firstAtt = $attendances->first(function ($att) use ($branchTz, $hasRealClock) {
+            return !$hasRealClock || Carbon::parse($att->check_in_time)->timezone($branchTz)->format('H:i:s') !== '00:00:00';
+        }) ?? $attendances->first();
 
         $photos = $attendances->reverse()
             ->map($resolvePhoto)
@@ -213,10 +236,10 @@ class AttendanceRecapController extends Controller
             ],
             'dashboardUrl' => route('dashboard'),
             'tracks' => [
-                'dream' => ['title' => 'Pagi Tanpa Alarm'],
-                'drive' => ['title' => 'Jam Sibuk 08.00'],
-                'glow' => ['title' => 'Tepat Waktu'],
-                'finale' => ['title' => 'Pulang Bawa Bangga'],
+                'dream' => ['title' => 'Pagi Tanpa Alarm', 'src' => ''],
+                'drive' => ['title' => 'Jam Sibuk 08.00', 'src' => ''],
+                'glow' => ['title' => 'Tepat Waktu', 'src' => ''],
+                'finale' => ['title' => 'Pulang Bawa Bangga', 'src' => ''],
             ],
         ];
 
