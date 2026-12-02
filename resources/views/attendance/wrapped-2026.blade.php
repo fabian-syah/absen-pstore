@@ -14,6 +14,9 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#030407;color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 #story{position:relative;height:100dvh;width:min(100vw,calc(100dvh*9/16));margin:0 auto;overflow:hidden;background:var(--navy);user-select:none;box-shadow:0 0 80px #000}
+@media(min-width:600px){
+  #story{height:min(96dvh,900px);width:min(92vw,calc(min(96dvh,900px)*9/16));margin-top:max(0px,calc((100dvh - min(96dvh,900px))/2));border-radius:24px;border:1px solid #ffffff1f}
+}
 
 /* Progress bars & mute */
 .bars{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;right:56px;display:flex;gap:4px;z-index:20}
@@ -28,7 +31,7 @@ html,body{height:100%;background:#030407;color:var(--ink);font-family:"Plus Jaka
 #mute:active{transform:scale(.9)}
 
 /* Slide container */
-.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:64px 24px 52px;text-align:center;opacity:0;transform:scale(1.04);transition:opacity .45s ease,transform .55s cubic-bezier(.16,1,.3,1);pointer-events:none;overflow:hidden}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,14px);padding:58px clamp(16px,5vw,24px) 44px;text-align:center;opacity:0;transform:scale(1.04);transition:opacity .45s ease,transform .55s cubic-bezier(.16,1,.3,1);pointer-events:none;overflow:hidden}
 .slide.on{opacity:1;transform:scale(1);pointer-events:auto;z-index:5}
 .slide.on>.c-item{animation:popUp .65s cubic-bezier(.2,1.15,.35,1) both;animation-delay:calc(var(--i)*.11s)}
 @keyframes popUp{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -59,13 +62,13 @@ html,body{height:100%;background:#030407;color:var(--ink);font-family:"Plus Jaka
 
 /* Typography */
 .pill-tag{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:#ffffff18;border:1px solid #ffffff30;backdrop-filter:blur(6px)}
-h1{font-size:clamp(34px,10.5vw,48px);line-height:1.02;font-weight:800;letter-spacing:-.03em}
-h2{font-size:clamp(19px,5.5vw,24px);font-weight:800;letter-spacing:-.01em}
-p,.lbl{color:var(--mut);font-size:14.5px;line-height:1.5;max-width:30ch}
+h1{font-size:clamp(30px,9.5vw,46px);line-height:1.04;font-weight:800;letter-spacing:-.03em}
+h2{font-size:clamp(18px,5.2vw,24px);font-weight:800;letter-spacing:-.01em}
+p,.lbl{color:var(--mut);font-size:clamp(13px,3.8vw,14.5px);line-height:1.5;max-width:30ch}
 .big-wrap{position:relative;display:inline-grid;place-items:center;margin:4px 0}
-.big-echo{position:absolute;font-size:96px;font-weight:800;line-height:1;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px #ffffff28;transform:translate(6px,6px);pointer-events:none}
-.big{position:relative;font-size:92px;font-weight:800;color:var(--gold);line-height:1;letter-spacing:-.04em;text-shadow:0 8px 30px #0008}
-.emo{font-size:66px;animation:waveHand 1.8s ease-in-out infinite}
+.big-echo{position:absolute;font-size:clamp(62px,20vw,96px);font-weight:800;line-height:1;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px #ffffff28;transform:translate(6px,6px);pointer-events:none}
+.big{position:relative;font-size:clamp(60px,19vw,92px);font-weight:800;color:var(--gold);line-height:1;letter-spacing:-.04em;text-shadow:0 8px 30px #0008}
+.emo{font-size:clamp(48px,14vw,66px);animation:waveHand 1.8s ease-in-out infinite}
 @keyframes waveHand{0%,100%{transform:rotate(0deg)}25%{transform:rotate(14deg)}50%{transform:rotate(-8deg)}75%{transform:rotate(10deg)}}
 .gold{color:var(--gold)}
 .lime{color:var(--lime)}
@@ -79,26 +82,26 @@ p,.lbl{color:var(--mut);font-size:14.5px;line-height:1.5;max-width:30ch}
 small{color:#ffffff90;font-size:11.5px}
 
 /* Ring */
-.ring{width:190px;height:190px;position:relative;filter:drop-shadow(0 0 24px #ff2e9355)}
-.ring svg{transform:rotate(-90deg)}
+.ring{width:clamp(146px,42vw,190px);height:clamp(146px,42vw,190px);position:relative;filter:drop-shadow(0 0 24px #ff2e9355)}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:10}
 .ring .v{stroke:url(#ringGrad);stroke-linecap:round;stroke-dasharray:440;stroke-dashoffset:440;transition:stroke-dashoffset 1.6s .3s cubic-bezier(.2,.8,.2,1)}
 .on .ring .v{stroke-dashoffset:calc(440*(1 - var(--p)))}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:800}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(34px,10vw,44px);font-weight:800}
 
-.box{background:#0b0f1bcc;backdrop-filter:blur(8px);border:1px solid #ffffff29;border-radius:18px;padding:12px 22px;box-shadow:0 10px 28px #0006}
-.box b{display:block;font-size:26px;color:var(--gold)}
+.box{background:#0b0f1bcc;backdrop-filter:blur(8px);border:1px solid #ffffff29;border-radius:18px;padding:10px 18px;box-shadow:0 10px 28px #0006}
+.box b{display:block;font-size:clamp(22px,6vw,26px);color:var(--gold)}
 
 /* Polaroid cards */
-.pol{background:#faf6ec;color:#16130a;padding:9px 9px 13px;border-radius:6px;width:148px;transform:rotate(var(--r,-3deg));box-shadow:0 18px 38px #000a;text-align:left;transition:transform .35s cubic-bezier(.2,1.3,.4,1)}
+.pol{background:#faf6ec;color:#16130a;padding:8px 8px 11px;border-radius:6px;width:clamp(114px,37vw,148px);transform:rotate(var(--r,-3deg));box-shadow:0 18px 38px #000a;text-align:left;transition:transform .35s cubic-bezier(.2,1.3,.4,1)}
 .slide.on .pol{animation:polPop .75s cubic-bezier(.2,1.25,.35,1) both;animation-delay:calc(var(--i)*.11s)}
 @keyframes polPop{from{opacity:0;transform:translateY(30px) rotate(0deg) scale(.85)}to{opacity:1;transform:translateY(0) rotate(var(--r,-3deg)) scale(1)}}
-.pol.lg{width:214px}
+.pol.lg{width:clamp(164px,52vw,214px)}
 .pol img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#222;border-radius:3px}
-.pol b{display:block;margin-top:8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:#524b3a}
-.pol span{display:block;font-size:20px;font-weight:800;color:#111}
-.pol em{font-style:normal;font-size:11px;color:#5c5545}
-.row{display:flex;gap:14px;justify-content:center;align-items:flex-start;position:relative}
+.pol b{display:block;margin-top:7px;font-size:clamp(10px,2.8vw,11.5px);text-transform:uppercase;letter-spacing:.04em;color:#524b3a}
+.pol span{display:block;font-size:clamp(16px,4.8vw,20px);font-weight:800;color:#111}
+.pol em{font-style:normal;font-size:clamp(10px,2.8vw,11px);color:#5c5545}
+.row{display:flex;gap:clamp(8px,3vw,14px);justify-content:center;align-items:flex-start;position:relative;max-width:100%}
 .vs-badge{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);z-index:4;background:var(--pink);color:#fff;font-weight:800;font-size:12px;padding:6px 10px;border-radius:99px;border:2px solid #fff;box-shadow:0 6px 18px #0008}
 
 /* Duration bars */
@@ -131,10 +134,12 @@ small{color:#ffffff90;font-size:11.5px}
 .link{background:none;border:0;color:#ffffffb3;font:inherit;font-size:13px;font-weight:600;cursor:pointer;margin-top:4px;text-decoration:none}
 
 @media(max-height:760px){
-  .slide{gap:10px;padding:56px 20px 44px}
-  .pol{width:132px;padding:7px 7px 10px}
-  .pol.lg{width:186px}
-  .pol span{font-size:17px}
+  .slide{gap:8px;padding:52px 16px 36px}
+  .pol{width:clamp(108px,34vw,130px);padding:6px 6px 9px}
+  .pol.lg{width:clamp(150px,46vw,182px)}
+  .pol span{font-size:16px}
+  .av{width:82px;height:82px}
+  .cta{padding:12px 28px;font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){
   .slide,.ring .v,.dur i,.pol{transition:none}
@@ -198,7 +203,7 @@ const S=[
      <small class="c-item">(Nyalakan volume suara)</small>`
 },
 {
-  m:"drive",d:6,
+  m:"drive",d:30,
   bg:"linear-gradient(160deg,#062244 0%,#0b1022 60%,#12082b 100%)",
   splash:`${pxCorner("#00e5ff","#2563eb","px-tr")}${pxCorner("#d2f801","#00e5ff","px-bl")}${squiggle("#00e5ff","78%")}<div class="orb" style="width:240px;height:240px;background:#00e5ff;bottom:-60px;left:-70px"></div>${confettiBits(["#00e5ff","#d2f801","#ffc61a"])}`,
   h:`<span class="pill-tag c-item" style="border-color:#00e5ff66;color:#00e5ff">ABSENSI TERVERIFIKASI</span>
@@ -209,7 +214,7 @@ const S=[
      <p class="c-item">Setara <b class="gold">${nonstop} hari</b> nonstop tanpa tidur.</p>`
 },
 {
-  m:"glow",d:6,
+  m:"glow",d:30,
   bg:"radial-gradient(95% 70% at 50% 35%,#6d0c35 0%,#1a0618 65%,#09050f 100%)",
   splash:`${pxCorner("#ff2e93","#ffc61a","px-tl")}${pxCorner("#ff5c28","#ff2e93","px-br")}<div class="starburst" style="width:320px;height:320px;border:2px dashed #ffffff1f;top:50%;left:50%;margin:-160px 0 0 -160px"></div>${confettiBits(["#ff2e93","#ffc61a","#ffffff"])}`,
   h:`<span class="pill-tag c-item" style="border-color:#ff2e9366;color:#ff80be">DISIPLIN SCORE</span>
@@ -225,7 +230,7 @@ const S=[
      <p class="c-item">Streak tepat waktu terpanjang: <span class="lime" style="font-weight:800">${D.streak} hari</span></p>`
 },
 {
-  m:"dream",d:6,
+  m:"dream",d:30,
   bg:"radial-gradient(100% 70% at 50% 25%,#462e06 0%,#140e04 65%,#08090e 100%)",
   splash:`${pxCorner("#ffc61a","#ff5c28","px-tr")}${pxCorner("#d2f801","#ffc61a","px-bl")}${squiggle("#ffc61a","14%")}<div class="orb" style="width:230px;height:230px;background:#ffc61a;top:18%;left:-60px"></div>`,
   h:`<span class="pill-tag c-item" style="border-color:#ffc61a66;color:#ffc61a">HARI PERTAMA</span>
@@ -234,7 +239,7 @@ const S=[
      <p class="c-item">${Dt(D.first.ts)}. Dari sinilah <b class="gold">${nf(D.days)} hari</b> bermula.</p>`
 },
 {
-  m:"drive",d:7,
+  m:"drive",d:30,
   bg:"linear-gradient(155deg,#083344 0%,#0b1020 50%,#3b0764 100%)",
   splash:`${pxCorner("#00e5ff","#d2f801","px-tl")}${pxCorner("#ff2e93","#7c3aed","px-br")}${squiggle("#ff2e93","82%")}${confettiBits(["#00e5ff","#ff2e93","#d2f801"])}`,
   h:`<span class="pill-tag c-item" style="border-color:#00e5ff66;color:#00e5ff">REKOR JAM MASUK</span>
@@ -243,7 +248,7 @@ const S=[
      <p class="c-item">Selisih <b class="lime">${hm(spreadMins)}</b> antara masuk tercepat dan terakhirmu.</p>`
 },
 {
-  m:"drive",d:7,
+  m:"drive",d:30,
   bg:"linear-gradient(160deg,#1e1b4b 0%,#0c0a24 60%,#052e16 100%)",
   splash:`${pxCorner("#d2f801","#00e5ff","px-tr")}${pxCorner("#ffc61a","#d2f801","px-bl")}${squiggle("#d2f801","12%")}`,
   h:`<span class="pill-tag c-item" style="border-color:#d2f80166;color:#d2f801">DURASI SHIFT</span>
@@ -253,7 +258,7 @@ const S=[
      <div class="row c-item" style="margin-top:6px">${pol(D.shortest,3,"Hari terpendek",-3)}${pol(D.longest,4,"Hari terpanjang",3)}</div>`
 },
 {
-  m:"glow",d:6,
+  m:"glow",d:30,
   bg:"radial-gradient(95% 65% at 50% 10%,#3b1768 0%,#120a24 65%,#080810 100%)",
   splash:`${pxCorner("#ff2e93","#00e5ff","px-tl")}${pxCorner("#d2f801","#ffc61a","px-br")}${confettiBits(["#ff2e93","#00e5ff","#d2f801","#ffc61a"])}`,
   h:`<span class="pill-tag c-item" style="border-color:#ff2e9366;color:#ff80be">MEMORI ${D.year}</span>
@@ -262,7 +267,7 @@ const S=[
      <p class="c-item"><b class="gold">${nf(D.days)}</b> hari terverifikasi sepanjang ${D.year}.</p>`
 },
 {
-  m:"finale",d:8,
+  m:"finale",d:30,
   bg:"linear-gradient(160deg,#2e0b44 0%,#0b0714 60%,#1a1200 100%)",
   splash:`${pxCorner("#ffc61a","#ff2e93","px-tr")}${pxCorner("#00e5ff","#7c3aed","px-bl")}${squiggle("#ffc61a","85%")}`,
   h:`<div class="vinyl c-item"></div>
