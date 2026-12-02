@@ -4,7 +4,11 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Attendance;
+use App\Models\Branch;
+use App\Models\User;
+use App\Models\WrappedView;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +39,28 @@ class AttendanceRecapController extends Controller
 
         if ($attendances->isEmpty()) {
             return redirect()->route('dashboard')->with('warning', 'Belum ada data absensi valid (Lengkap & Terverifikasi) di tahun ini.');
+        }
+
+        // Catat view begitu halaman dibuka (walaupun baru 1 slide)
+        if (Schema::hasTable('wrapped_views')) {
+            $now = now();
+            $existingView = WrappedView::where('user_id', $user->id)
+                ->where('year', $year)
+                ->first();
+
+            if ($existingView) {
+                $existingView->increment('view_count');
+                $existingView->update(['last_viewed_at' => $now]);
+            } else {
+                WrappedView::create([
+                    'user_id' => $user->id,
+                    'year' => $year,
+                    'max_slide' => 1,
+                    'view_count' => 1,
+                    'first_viewed_at' => $now,
+                    'last_viewed_at' => $now,
+                ]);
+            }
         }
 
         // 1. Total Kehadiran
@@ -95,6 +121,28 @@ class AttendanceRecapController extends Controller
 
         if ($attendances->isEmpty()) {
             return redirect()->route('dashboard')->with('warning', 'Belum ada data absensi valid (Lengkap & Terverifikasi) di tahun ini.');
+        }
+
+        // Catat view begitu halaman dibuka (walaupun baru 1 slide)
+        if (Schema::hasTable('wrapped_views')) {
+            $now = now();
+            $existingView = WrappedView::where('user_id', $user->id)
+                ->where('year', $year)
+                ->first();
+
+            if ($existingView) {
+                $existingView->increment('view_count');
+                $existingView->update(['last_viewed_at' => $now]);
+            } else {
+                WrappedView::create([
+                    'user_id' => $user->id,
+                    'year' => $year,
+                    'max_slide' => 1,
+                    'view_count' => 1,
+                    'first_viewed_at' => $now,
+                    'last_viewed_at' => $now,
+                ]);
+            }
         }
 
         $resolvePhoto = function (?Attendance $att): ?string {
@@ -235,6 +283,8 @@ class AttendanceRecapController extends Controller
                 'quote' => $persona['desc'],
             ],
             'dashboardUrl' => route('dashboard'),
+            'trackUrl' => route('attendance.recap.2026.track'),
+            'csrfToken' => csrf_token(),
             'slideTracks' => [
                 ['title' => 'Penjaga Hati', 'artist' => 'Nadhif Basalamah', 'src' => asset('public/music/wrapped-2026/slide-1.mp3'), 'fallbackSrc' => asset('music/wrapped-2026/slide-1.mp3'), 'reffStart' => 68, 'reffEnd' => 105],
                 ['title' => 'Evaluasi', 'artist' => 'Hindia', 'src' => asset('public/music/wrapped-2026/slide-2.mp3'), 'fallbackSrc' => asset('music/wrapped-2026/slide-2.mp3'), 'reffStart' => 58, 'reffEnd' => 95],
@@ -255,6 +305,117 @@ class AttendanceRecapController extends Controller
         ];
 
         return view('attendance.wrapped-2026', compact('wrappedData'));
+    }
+
+    public function trackSlide(Request $request)
+    {
+        if (!Schema::hasTable('wrapped_views')) {
+            return response()->json(['ok' => false]);
+        }
+
+        $slide = max(1, min(9, (int) $request->input('slide', 1)));
+        $year = (int) $request->input('year', now()->year);
+        $userId = Auth::id();
+        $now = now();
+
+        $view = WrappedView::firstOrCreate(
+            ['user_id' => $userId, 'year' => $year],
+            [
+                'max_slide' => $slide,
+                'view_count' => 1,
+                'first_viewed_at' => $now,
+                'last_viewed_at' => $now,
+            ]
+        );
+
+        $updates = ['last_viewed_at' => $now];
+        if ($slide > $view->max_slide) {
+            $updates['max_slide'] = $slide;
+        }
+        $view->update($updates);
+
+        return response()->json(['ok' => true, 'max_slide' => $view->max_slide]);
+    }
+
+    public function adminViews(Request $request)
+    {
+        $year = (int) $request->get('year', now()->year);
+        $statusFilter = $request->get('status', 'viewed');
+        $search = trim((string) $request->get('search', ''));
+        $branchId = $request->get('branch_id');
+        $tableReady = Schema::hasTable('wrapped_views');
+
+        $branches = Branch::orderBy('name')->get(['id', 'name']);
+
+        $usersQuery = User::with(['branch', 'division'])
+            ->where('is_active', true)
+            ->where('role', '!=', 'admin');
+
+        if ($search !== '') {
+            $usersQuery->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('login_id', 'like', "%{$search}%");
+            });
+        }
+
+        if (!empty($branchId)) {
+            $usersQuery->where('branch_id', $branchId);
+        }
+
+        $users = $usersQuery->orderBy('name')->get();
+        $viewsByUser = $tableReady
+            ? WrappedView::where('year', $year)->get()->keyBy('user_id')
+            : collect();
+
+        $totalEmployees = $users->count();
+        $viewedCount = 0;
+        $completedCount = 0;
+
+        $rows = $users->map(function ($usr) use ($viewsByUser, &$viewedCount, &$completedCount) {
+            $view = $viewsByUser->get($usr->id);
+            if ($view) {
+                $viewedCount++;
+                if ($view->max_slide >= 9) {
+                    $completedCount++;
+                }
+            }
+            return (object) [
+                'user' => $usr,
+                'view' => $view,
+                'has_viewed' => (bool) $view,
+                'max_slide' => $view->max_slide ?? 0,
+                'view_count' => $view->view_count ?? 0,
+                'first_viewed_at' => $view->first_viewed_at ?? null,
+                'last_viewed_at' => $view->last_viewed_at ?? null,
+            ];
+        });
+
+        $unviewedCount = $totalEmployees - $viewedCount;
+
+        $filteredRows = $rows->filter(function ($row) use ($statusFilter) {
+            return match ($statusFilter) {
+                'viewed' => $row->has_viewed,
+                'completed' => $row->has_viewed && $row->max_slide >= 9,
+                'unviewed' => !$row->has_viewed,
+                default => true,
+            };
+        })->sortByDesc(function ($row) {
+            return $row->last_viewed_at ? $row->last_viewed_at->timestamp : 0;
+        })->values();
+
+        return view('attendance.wrapped-admin-views', compact(
+            'year',
+            'statusFilter',
+            'search',
+            'branchId',
+            'branches',
+            'tableReady',
+            'totalEmployees',
+            'viewedCount',
+            'completedCount',
+            'unviewedCount',
+            'filteredRows'
+        ));
     }
 
     private function determinePersona($total, $late, $earliest, $totalHours)

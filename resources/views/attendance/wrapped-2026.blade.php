@@ -312,6 +312,14 @@ function go(i){
     requestAnimationFrame(()=>slides[i].querySelectorAll(".dur i").forEach(e=>e.style.width=e.dataset.w));
   }
   setMood(S[i].m,i);count(slides[i]);
+  if(D.trackUrl){
+    fetch(D.trackUrl,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","X-CSRF-TOKEN":D.csrfToken,"Accept":"application/json"},
+      body:JSON.stringify({slide:i+1,year:D.year}),
+      keepalive:true
+    }).catch(()=>{});
+  }
 }
 
 function count(root){

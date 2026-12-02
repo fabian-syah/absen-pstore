@@ -149,8 +149,10 @@ Route::middleware(['auth', 'active.user'])->group(function () {
 
     Route::get('/my-wrapped-2025', [App\Http\Controllers\AttendanceRecapController::class, 'index'])->name('attendance.recap');
     Route::get('/my-wrapped-2026', [App\Http\Controllers\AttendanceRecapController::class, 'wrapped2026'])->name('attendance.recap.2026');
+    Route::post('/my-wrapped-2026/track', [App\Http\Controllers\AttendanceRecapController::class, 'trackSlide'])->name('attendance.recap.2026.track');
 
     Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/wrapped-2026-views', [App\Http\Controllers\AttendanceRecapController::class, 'adminViews'])->name('wrapped-views.index');
         
         // Voice Notes
         // Route::get('/voice-notes', [App\Http\Controllers\VoiceNoteController::class, 'index'])->name('voice-notes.index');

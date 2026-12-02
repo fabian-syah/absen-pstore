@@ -947,6 +947,13 @@
 
             {{-- Menu KHUSUS ADMIN --}}
             @if (auth()->user()->role == 'admin')
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('admin.wrapped-views.index') ? 'active' : '' }}" href="{{ route('admin.wrapped-views.index') }}">
+                        <i class="menu-icon mdi mdi-eye-check-outline"></i>
+                        <span class="menu-title">Monitoring Wrapped</span>
+                        <span class="badge badge-warning text-dark ms-2" style="font-size: 0.6rem;">Admin</span>
+                    </a>
+                </li>
             {{-- 
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('admin.voice-notes.index') ? 'active' : '' }}" href="{{ route('admin.voice-notes.index') }}">
