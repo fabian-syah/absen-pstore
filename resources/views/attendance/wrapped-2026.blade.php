@@ -330,11 +330,22 @@ const MOODS={
   glow:{bpm:92,w:"sine",c:[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,67]]},
   finale:{bpm:104,w:"sawtooth",k:1,c:[[53,57,60,64],[55,59,62,65],[57,60,64,67],[52,56,59,64]]}
 };
-let ctx,master,lp,tm,step=0,on=true,audioStarted=false,activeReff={start:0,end:9999};
+let ctx,master,lp,tm,step=0,on=true,audioStarted=false,activeReff={start:0,end:9999},activeTrackObj=null,triedFallback=false;
 const au=new Audio();
 au.addEventListener("timeupdate",()=>{
   if(activeReff.end&&au.currentTime>=activeReff.end){
     au.currentTime=activeReff.start||0;
+  }
+});
+au.addEventListener("error",()=>{
+  if(activeTrackObj&&activeTrackObj.fallbackSrc&&!triedFallback){
+    triedFallback=true;
+    au.src=activeTrackObj.fallbackSrc;
+    au.addEventListener("loadedmetadata",()=>{
+      try{au.currentTime=Math.min(activeReff.start,Math.max(0,(au.duration||100)-5))}catch(_){}
+      if(on)au.play().catch(()=>{});
+    },{once:true});
+    au.load();
   }
 });
 const fr=n=>440*Math.pow(2,(n-69)/12);
@@ -357,6 +368,8 @@ function setMood(m,slideIdx=0){
   clearInterval(tm);step=0;
   const stTrack=(D.slideTracks&&D.slideTracks[slideIdx])||null;
   if(stTrack&&stTrack.src){
+    activeTrackObj=stTrack;
+    triedFallback=false;
     activeReff={start:stTrack.reffStart||0,end:stTrack.reffEnd||9999};
     const targetHref=new URL(stTrack.src,location.href).href;
     if(au.src!==targetHref){
