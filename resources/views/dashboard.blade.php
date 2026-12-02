@@ -842,8 +842,11 @@
                     <div class="card-body p-3 p-md-4 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 position-relative" style="z-index: 2;">
                         <div class="d-flex align-items-start align-items-sm-center gap-3">
                             <div class="d-flex align-items-center justify-content-center flex-shrink-0"
-                                style="width: 56px; height: 56px; border-radius: 16px; background: rgba(255, 198, 26, 0.16); border: 1px solid rgba(255, 198, 26, 0.45);">
-                                <i class="mdi mdi-sparkles" style="font-size: 30px; color: #ffc61a !important;"></i>
+                                style="width: 52px; height: 52px; border-radius: 14px; background: rgba(255, 198, 26, 0.16); border: 1px solid rgba(255, 198, 26, 0.45);">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="#ffc61a"/>
+                                    <path d="M19 3L19.8 5.2L22 6L19.8 6.8L19 9L18.2 6.8L16 6L18.2 5.2L19 3Z" fill="#d2f801"/>
+                                </svg>
                             </div>
                             <div style="padding-right: 28px;">
                                 <span class="badge mb-1" style="background: #ffc61a !important; color: #141000 !important; font-weight: 800; font-size: 10.5px; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 99px;">
