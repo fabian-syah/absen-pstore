@@ -274,6 +274,41 @@
                                     </small>
                                 </div>
                             </form>
+
+                            {{-- Upload / Paste Foto KTP (KHUSUS ADMIN) --}}
+                            @if (auth()->user()->role === 'admin')
+                                <hr class="my-3">
+                                <form action="{{ route('users.admin-ktp', $user->id) }}" method="POST" enctype="multipart/form-data" id="adminKtpForm">
+                                    @csrf
+                                    <label class="small fw-bold text-muted d-block mb-1">
+                                        {{ $user->ktp_photo_path ? 'Ganti Foto KTP (Admin)' : 'Upload Foto KTP (Admin)' }}
+                                    </label>
+                                    <div class="input-group mb-2">
+                                        <input type="file" name="ktp_photo" id="adminKtpInput" class="form-control form-control-sm" accept="image/*">
+                                        <button class="btn btn-primary btn-sm" type="submit" id="adminKtpSubmitBtn">Upload KTP</button>
+                                    </div>
+                                    <input type="hidden" name="ktp_pasted_image" id="adminKtpPastedInput">
+
+                                    <div id="ktpPasteZone" tabindex="0"
+                                        class="border rounded-2 p-2 text-center bg-light"
+                                        style="border-style: dashed !important; border-color: #cbd5e1 !important; cursor: pointer; transition: all .15s;">
+                                        <div id="ktpPastePrompt" style="font-size: 11px;" class="text-muted">
+                                            <i class="mdi mdi-content-paste text-primary me-1"></i>
+                                            Klik di sini &amp; tekan <strong>Ctrl+V</strong> untuk <strong>Paste Foto KTP</strong>
+                                        </div>
+                                        <div id="ktpPastePreviewWrap" class="d-none mt-1">
+                                            <img id="ktpPastePreviewImg" src="" alt="Preview KTP" class="img-fluid rounded border" style="max-height: 120px; object-fit: contain;">
+                                            <div class="d-flex justify-content-between align-items-center mt-1 px-1">
+                                                <small id="ktpPasteFileName" class="text-success fw-bold text-truncate" style="font-size: 10px; max-width: 150px;"></small>
+                                                <button type="button" id="ktpClearPasteBtn" class="btn btn-link text-danger p-0 text-decoration-none" style="font-size: 10px;">Hapus</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <small class="text-muted d-block mt-1" style="font-size: 10px;">
+                                        * Bisa pilih file atau Copy Image lalu Paste (Ctrl+V). Maks 10MB.
+                                    </small>
+                                </form>
+                            @endif
                         </div>
                     @endif
 
@@ -730,5 +765,121 @@
         var myModal = new bootstrap.Modal(document.getElementById('imagePreviewModal'));
         myModal.show();
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const ktpForm = document.getElementById('adminKtpForm');
+        const ktpInput = document.getElementById('adminKtpInput');
+        const pastedInput = document.getElementById('adminKtpPastedInput');
+        const pasteZone = document.getElementById('ktpPasteZone');
+        const pastePrompt = document.getElementById('ktpPastePrompt');
+        const previewWrap = document.getElementById('ktpPastePreviewWrap');
+        const previewImg = document.getElementById('ktpPastePreviewImg');
+        const fileNameEl = document.getElementById('ktpPasteFileName');
+        const clearBtn = document.getElementById('ktpClearPasteBtn');
+
+        if (!ktpForm || !ktpInput || !pasteZone) return;
+
+        function showPreview(src, label) {
+            previewImg.src = src;
+            fileNameEl.textContent = label || 'Gambar KTP siap diupload';
+            pastePrompt.classList.add('d-none');
+            previewWrap.classList.remove('d-none');
+            pasteZone.style.borderColor = '#16a34a';
+            pasteZone.style.backgroundColor = '#f0fdf4';
+        }
+
+        function clearKtpSelection() {
+            ktpInput.value = '';
+            pastedInput.value = '';
+            previewImg.src = '';
+            fileNameEl.textContent = '';
+            previewWrap.classList.add('d-none');
+            pastePrompt.classList.remove('d-none');
+            pasteZone.style.borderColor = '#cbd5e1';
+            pasteZone.style.backgroundColor = '';
+        }
+
+        function handleImageFile(file, isFromPaste) {
+            if (!file || !file.type.startsWith('image/')) return;
+            if (isFromPaste) {
+                try {
+                    const dt = new DataTransfer();
+                    dt.items.add(file);
+                    ktpInput.files = dt.files;
+                } catch (_) {}
+            }
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                if (isFromPaste) {
+                    pastedInput.value = ev.target.result;
+                } else {
+                    pastedInput.value = '';
+                }
+                showPreview(ev.target.result, file.name || 'Pasted-KTP.png');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        ktpInput.addEventListener('change', function () {
+            if (this.files && this.files[0]) {
+                handleImageFile(this.files[0], false);
+            } else {
+                clearKtpSelection();
+            }
+        });
+
+        clearBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            clearKtpSelection();
+        });
+
+        pasteZone.addEventListener('click', function () {
+            pasteZone.focus();
+        });
+
+        pasteZone.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            pasteZone.style.borderColor = '#2563eb';
+        });
+
+        pasteZone.addEventListener('dragleave', function () {
+            if (!previewWrap.classList.contains('d-none')) return;
+            pasteZone.style.borderColor = '#cbd5e1';
+        });
+
+        pasteZone.addEventListener('drop', function (e) {
+            e.preventDefault();
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+                handleImageFile(e.dataTransfer.files[0], true);
+            }
+        });
+
+        document.addEventListener('paste', function (e) {
+            const activeTag = document.activeElement ? document.activeElement.tagName : '';
+            if ((activeTag === 'INPUT' && document.activeElement.type !== 'file') || activeTag === 'TEXTAREA') {
+                return;
+            }
+            const items = (e.clipboardData || e.originalEvent?.clipboardData)?.items;
+            if (!items) return;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    const file = items[i].getAsFile();
+                    if (file) {
+                        e.preventDefault();
+                        handleImageFile(file, true);
+                        break;
+                    }
+                }
+            }
+        });
+
+        ktpForm.addEventListener('submit', function (e) {
+            if ((!ktpInput.files || ktpInput.files.length === 0) && !pastedInput.value) {
+                e.preventDefault();
+                alert('Silakan pilih file atau paste gambar KTP terlebih dahulu.');
+            }
+        });
+    });
 </script>
 @endpush

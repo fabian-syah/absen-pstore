@@ -875,4 +875,55 @@ class UserController extends Controller
         ]);
         return back()->with('success', 'Akses absensi untuk user ini telah dibuka kembali.');
     }
+
+    public function adminUpdateKtp(Request $request, User $user)
+    {
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Hanya Admin yang dapat mengunggah KTP user.');
+        }
+
+        $request->validate([
+            'ktp_photo' => 'nullable|image|max:10240',
+            'ktp_pasted_image' => 'nullable|string',
+        ]);
+
+        $newPath = null;
+
+        if ($request->hasFile('ktp_photo')) {
+            $newPath = $request->file('ktp_photo')->store('ktp_photos', 'public');
+        } elseif ($request->filled('ktp_pasted_image')) {
+            $dataUri = $request->input('ktp_pasted_image');
+            if (preg_match('/^data:image\/(png|jpe?g|webp|gif);base64,(.+)$/i', $dataUri, $matches)) {
+                $ext = strtolower($matches[1]) === 'jpeg' ? 'jpg' : strtolower($matches[1]);
+                $binary = base64_decode($matches[2], true);
+                if ($binary === false || strlen($binary) > 10 * 1024 * 1024) {
+                    return back()->with('error', 'Format gambar paste tidak valid atau melebihi 10MB.');
+                }
+                $filename = 'ktp_photos/ktp_admin_' . $user->id . '_' . uniqid() . '.' . $ext;
+                Storage::disk('public')->put($filename, $binary);
+                $newPath = $filename;
+            } else {
+                return back()->with('error', 'Format gambar yang di-paste tidak didukung.');
+            }
+        }
+
+        if (!$newPath) {
+            return back()->with('error', 'Silakan pilih file atau paste gambar KTP terlebih dahulu.');
+        }
+
+        if ($user->ktp_photo_path && Storage::disk('public')->exists($user->ktp_photo_path)) {
+            Storage::disk('public')->delete($user->ktp_photo_path);
+        }
+        if ($user->ktp_photo_temp_path && Storage::disk('public')->exists($user->ktp_photo_temp_path)) {
+            Storage::disk('public')->delete($user->ktp_photo_temp_path);
+        }
+
+        $user->update([
+            'ktp_photo_path' => $newPath,
+            'ktp_photo_temp_path' => null,
+            'ktp_request_status' => 'none',
+        ]);
+
+        return back()->with('success', 'Foto KTP berhasil diupload oleh Admin.');
+    }
 }
